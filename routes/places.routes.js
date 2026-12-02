@@ -7,6 +7,39 @@ const { verifyToken } = require("../middlewares/auth.middlewares");
 const Place = require("../models/Place.model");
 const Review = require("../models/Review.model");
 
+// adds averageRating and reviewCount to each place in a list (for the cards).
+// They are not saved in the database, I calculate them from the reviews every time
+async function addRatings(places) {
+  // one search for the reviews of all these places, not one search for each place
+  const placeIds = places.map((eachPlace) => eachPlace._id);
+  const reviews = await Review.find({ place: { $in: placeIds } }).select("place rating");
+
+  const placesWithRatings = places.map((eachPlace) => {
+    let total = 0;
+    let count = 0;
+
+    reviews.forEach((eachReview) => {
+      // place is an ObjectId, so I compare them as text
+      if (eachReview.place.toString() === eachPlace._id.toString()) {
+        total = total + eachReview.rating;
+        count = count + 1;
+      }
+    });
+
+    // toObject turns the Mongoose document into a normal object, so I can add new fields
+    const placeWithRating = eachPlace.toObject();
+    placeWithRating.reviewCount = count;
+    placeWithRating.averageRating = null; // no reviews yet
+    if (count > 0) {
+      placeWithRating.averageRating = Math.round((total / count) * 10) / 10; // one decimal, like 4.3
+    }
+
+    return placeWithRating;
+  });
+
+  return placesWithRatings;
+}
+
 // POST "/api/places" => creates a new place. The person who creates it is the logged in user.
 router.post("/", verifyToken, async (req, res, next) => {
   if (!req.body) {
@@ -82,7 +115,7 @@ router.get("/", async (req, res, next) => {
 
   try {
     const places = await Place.find(filter).sort({ createdAt: -1 });
-    res.status(200).json(places);
+    res.status(200).json(await addRatings(places));
   } catch (error) {
     next(error);
   }
@@ -93,7 +126,7 @@ router.get("/", async (req, res, next) => {
 router.get("/mine", verifyToken, async (req, res, next) => {
   try {
     const places = await Place.find({ createdBy: req.payload._id }).sort({ createdAt: -1 });
-    res.status(200).json(places);
+    res.status(200).json(await addRatings(places));
   } catch (error) {
     next(error);
   }

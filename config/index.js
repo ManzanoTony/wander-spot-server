@@ -13,9 +13,10 @@ function config(app) {
   app.set("trust proxy", 1);
   
   // Configures CORS to allow requests only from the specified origin
+  // I also allow my local client, so it keeps working after ORIGIN points to the live app
   app.use(
     cors({
-      origin: [process.env.ORIGIN]
+      origin: [process.env.ORIGIN, "http://localhost:5173"]
     })
   );
   

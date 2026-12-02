@@ -46,8 +46,16 @@ const placeSchema = new Schema(
       type: Boolean,
       default: false
     },
-    imageUrl: {
-      type: String
+    // a list of photo links from Cloudinary, max 10 per place
+    images: {
+      type: [String],
+      default: [],
+      validate: {
+        validator: function (images) {
+          return images.length <= 10;
+        },
+        message: "A place can have up to 10 photos."
+      }
     },
     createdBy: {
       type: Schema.Types.ObjectId,

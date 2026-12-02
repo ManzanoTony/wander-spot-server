@@ -14,7 +14,7 @@ router.post("/", verifyToken, async (req, res, next) => {
     return;
   }
 
-  const { name, description, latitude, longitude, type, features, visited, imageUrl } = req.body;
+  const { name, description, latitude, longitude, type, features, visited, images } = req.body;
 
   //* Backend validations
 
@@ -39,7 +39,7 @@ router.post("/", verifyToken, async (req, res, next) => {
       type,
       features,
       visited,
-      imageUrl,
+      images,
       createdBy: req.payload._id, // taking the user from the token, never from the form
     });
 
@@ -136,7 +136,7 @@ router.put("/:placeId", verifyToken, async (req, res, next) => {
     return;
   }
 
-  const { name, description, latitude, longitude, type, features, visited, imageUrl } = req.body;
+  const { name, description, latitude, longitude, type, features, visited, images } = req.body;
 
   //* Backend validations
   if (!name || !type) {
@@ -168,7 +168,7 @@ router.put("/:placeId", verifyToken, async (req, res, next) => {
 
     const updatedPlace = await Place.findByIdAndUpdate(
       placeId,
-      { name, description, latitude, longitude, type, features, visited, imageUrl }, // createdBy is not here, so nobody can change who created the place
+      { name, description, latitude, longitude, type, features, visited, images }, // createdBy is not here, so nobody can change who created the place
       { returnDocument: "after", runValidators: true } // runValidators makes the model rules also work when editing
     );
 

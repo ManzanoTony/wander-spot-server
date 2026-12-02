@@ -7,6 +7,8 @@ const { verifyToken } = require("../middlewares/auth.middlewares");
 const Place = require("../models/Place.model");
 const Review = require("../models/Review.model");
 
+const { deletePhotos } = require("../utils/deletePhotos");
+
 // adds averageRating and reviewCount to each place in a list (for the cards).
 // They are not saved in the database, I calculate them from the reviews every time
 async function addRatings(places) {
@@ -205,6 +207,13 @@ router.put("/:placeId", verifyToken, async (req, res, next) => {
       { returnDocument: "after", runValidators: true } // runValidators makes the model rules also work when editing
     );
 
+    // the photos I took out of the place are deleted from Cloudinary too.
+    // I only do it if the form sent a photo list, if not nothing was changed
+    if (Array.isArray(images)) {
+      const removedPhotos = place.images.filter((eachImage) => !images.includes(eachImage));
+      await deletePhotos(removedPhotos);
+    }
+
     res.status(200).json(updatedPlace);
   } catch (error) {
     if (error.name === "ValidationError") {
@@ -241,6 +250,9 @@ router.delete("/:placeId", verifyToken, async (req, res, next) => {
    // when a place is deleted, its reviews are deleted too 
     await Review.deleteMany({ place: placeId });
     await Place.findByIdAndDelete(placeId);
+
+    // and its photos are deleted from Cloudinary, so they don't take space for nothing
+    await deletePhotos(place.images);
 
     res.status(200).json({ message: "The place and its reviews were deleted" });
   } catch (error) {

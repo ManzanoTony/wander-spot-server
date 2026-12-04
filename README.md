@@ -120,6 +120,17 @@ node --env-file=.env scripts/cleanupPhotos.js
 node --env-file=.env scripts/cleanupPhotos.js --delete
 ```
 
+Guiding and learning
+
+https://www.w3schools.com/js/
+https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide
+Ironhack guides, materials, and teachers.
+
+AI use:
+
+Claude: for debugging, concepts explanation, guiding through some logics. 
+
+
 ## Author
 
 Gregory Manzano ([ManzanoTony](https://github.com/ManzanoTony)), Ironhack Full Stack Web Development bootcamp, 2026.
